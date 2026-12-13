@@ -1,0 +1,6 @@
+{
+  "name": "DigiCalc",
+  "description": "35+ Bank, Loan, WB Land, WBSEDCL, Tax & Utility Calculators in one app. Powered by MSTTC e-MITRA · Developer: Taifur Ali (BCA) · Barai, Uttar Dinajpur, West Bengal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

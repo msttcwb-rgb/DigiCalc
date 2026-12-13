@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>West Bengal Land Calculator — Bigha / Acre / Satak / Katha / Chatak / Sq.Ft</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --accent: #10b981;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Top Header */
+    .topbar {
+      background: #fff;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      background: #15803d; color: #fff; font-weight: 800;
+      padding: 6px 11px; border-radius: 6px; font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 18px; color: #0f172a; }
+    .version { font-size: 12px; color: #15803d; background: #dcfce7; padding: 2px 9px; border-radius: 12px; font-weight: 600; }
+    .clock-box { font-size: 13px; color: var(--muted); text-align: right; }
+
+    /* Banner */
+    .hero-banner {
+      background: linear-gradient(90deg, #166534, #15803d);
+      color: #fff;
+      text-align: center;
+      padding: 16px;
+      font-size: 21px;
+      font-weight: 700;
+      margin: 16px auto 0;
+      max-width: 1140px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1140px;
+      margin: 16px auto 32px;
+      padding: 0 12px;
+    }
+    .main-card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) { .calc-grid { grid-template-columns: 1fr; } }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Form Inputs */
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) { .unit-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .field-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .field-box label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field-box input, .field-box select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      outline: none;
+    }
+    .field-box input:focus, .field-box select:focus {
+      border-color: #15803d;
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 650px) { .rate-grid { grid-template-columns: 1fr; } }
+
+    /* Conversion Results Table */
+    .conv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .conv-table th, .conv-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .conv-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+    .conv-table td.val {
+      text-align: right;
+      font-weight: 700;
+      color: #15803d;
+      font-size: 15px;
+    }
+
+    /* Right Result Card */
+    .result-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .val-box {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .val-box .lbl { font-size: 13px; color: #166534; font-weight: 600; }
+    .val-box .amt { font-size: 26px; font-weight: 800; color: #14532d; margin-top: 4px; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn {
+      flex: 1; padding: 10px 14px; border: none; border-radius: 8px;
+      font-weight: 600; font-size: 13.5px; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #334155; }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    /* Rules & Disclaimer Box */
+    .rules-box {
+      margin-top: 20px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .rules-box h4 {
+      color: #92400e;
+      font-size: 14.5px;
+      margin-bottom: 8px;
+    }
+    .rules-list {
+      list-style: none;
+      font-size: 13px;
+      color: #78350f;
+    }
+    .rules-list li {
+      margin-bottom: 6px;
+      padding-left: 18px;
+      position: relative;
+    }
+    .rules-list li::before {
+      content: "•";
+      font-weight: bold;
+      position: absolute;
+      left: 4px;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1140px; margin: 0 auto 24px; padding: 0 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; font-size: 13px; color: var(--muted);
+    }
+    .dev-card {
+      background: #e0f2fe; border: 1px solid #bae6fd; padding: 10px 16px;
+      border-radius: 8px; color: #0369a1;
+    }
+    .dev-card strong { display: block; color: #0c4a6e; font-size: 14px; }
+    @media print { .btn-row, .topbar { display: none; } }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-box">WB</div>
+      <div>
+        <div class="brand-title">Master Calculator Suite <span class="version">West Bengal Land Edition</span></div>
+        <div style="font-size: 12px; color: #64748b;">Bigha · Acre · Satak (Decimal) · Katha · Chatak · Sq. Ft. · Land Valuation</div>
+      </div>
+    </div>
+    <div class="clock-box" id="liveClock">Loading time...</div>
+  </header>
+
+  <!-- Banner -->
+  <div class="hero-banner">West Bengal Land Measurement &amp; Market Valuation Calculator</div>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div class="main-card">
+      <div class="calc-grid">
+        <!-- Left Inputs -->
+        <div>
+          <div class="section-title">1. Enter Land Area (জমির পরিমাণ লিখুন)</div>
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">
+            নিচের যেকোনো ঘরে জমির পরিমাণ (যেমন: বিঘা, কাঠা, শতক বা ছটাক) লিখলে সবগুলো একসাথে যোগ হয়ে মোট জমির পরিমাণ ও বাজার মূল্য দেখাবে:
+          </p>
+
+          <div class="unit-grid">
+            <div class="field-box">
+              <label>Acre (একর)</label>
+              <input type="number" id="in_acre" min="0" step="any" value="0" oninput="calcLand()">
+            </div>
+            <div class="field-box">
+              <label>Bigha (বিঘা)</label>
+              <input type="number" id="in_bigha" min="0" step="any" value="1" oninput="calcLand()">
+            </div>
+            <div class="field-box">
+              <label>Katha (কাঠা)</label>
+              <input type="number" id="in_katha" min="0" step="any" value="0" oninput="calcLand()">
+            </div>
+            <div class="field-box">
+              <label>Satak / Decimal (শতক)</label>
+              <input type="number" id="in_satak" min="0" step="any" value="0" oninput="calcLand()">
+            </div>
+            <div class="field-box">
+              <label>Chatak (ছটাক)</label>
+              <input type="number" id="in_chatak" min="0" step="any" value="0" oninput="calcLand()">
+            </div>
+            <div class="field-box">
+              <label>Square Feet (বর্গফুট)</label>
+              <input type="number" id="in_sqft" min="0" step="any" value="0" oninput="calcLand()">
+            </div>
+          </div>
+
+          <div class="section-title">2. Location PIN Code &amp; Land Rate (বর্তমান বাজার দর)</div>
+          <div class="rate-grid">
+            <div class="field-box">
+              <label>Location PIN Code (পিন কোড)</label>
+              <input type="text" id="in_pin" maxlength="6" value="734134" placeholder="e.g. 734134">
+            </div>
+            <div class="field-box">
+              <label>Rate Unit (দরের একক)</label>
+              <select id="rate_unit" onchange="calcLand()">
+                <option value="satak" selected>Per Satak / Decimal (প্রতি শতক)</option>
+                <option value="katha">Per Katha (প্রতি কাঠা)</option>
+                <option value="bigha">Per Bigha (প্রতি বিঘা)</option>
+                <option value="acre">Per Acre (প্রতি একর)</option>
+                <option value="sqft">Per Sq. Ft. (প্রতি বর্গফুট)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label>Current Rate (₹ দর)</label>
+              <input type="number" id="in_rate" min="0" step="100" value="150000" oninput="calcLand()">
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 18px;">
+            <a href="https://wbregistration.gov.in/(S(s15uxopefmnm1hi3iqusxgxk))/MV/MV_Land.aspx?type=L" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              Check Official WB Govt. Market Value (IGR Portal) ↗
+            </a>
+            <button class="btn btn-outline" onclick="resetLand()" style="max-width: 120px;">Reset All</button>
+          </div>
+
+          <!-- Key Rules & Highlights (Risk-Free Government & Banking Guidelines) -->
+          <div class="rules-box">
+            <h4>Key Rules &amp; Highlights (WB Land Revenue, Banking &amp; Legal Compliance)</h4>
+            <ul class="rules-list">
+              <li><strong>Standard WB Conversion Ratios:</strong> 1 Acre = 100 Satak (Decimal) = 60.5 Katha = 3.025 Bigha = 43,560 Sq. Ft. | 1 Bigha = 20 Katha = 33.058 Satak = 14,400 Sq. Ft. | 1 Katha = 16 Chatak = 720 Sq. Ft. | 1 Satak = 435.6 Sq. Ft.</li>
+              <li><strong>Official Govt. Valuation &amp; Mutation:</strong> Final stamp duty and registration fees are calculated strictly on the <em>IGR West Bengal (wbregistration.gov.in)</em> Circle/Market Value based on Mouza, JL No., Khatian, Plot (Dag) No., and Land Classification (Bastu, Sali, Danga, etc.).</li>
+              <li><strong>Banking &amp; Mortgage Due Diligence:</strong> Banks require a certified Legal Scrutiny Report (LSR) for 13–30 years, updated Khatian/ROR from <em>Banglarbhumi</em>, up-to-date Khajna (Land Revenue) receipt, and physical boundary verification by an empanelled valuer before sanctioning any loan.</li>
+              <li><strong>Safe Usage Disclaimer:</strong> This tool provides mathematical unit conversion and user-entered rate estimation only. Always verify official Mouza circle rates and legal title deeds with the BL&amp;LRO / ADSR office before financial transactions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right Conversion & Valuation Summary -->
+        <div class="result-card">
+          <div class="section-title" style="border:none; margin-bottom: 10px;">Converted Area &amp; Total Value</div>
+
+          <div class="val-box">
+            <div class="lbl">Estimated Land Value (PIN: <span id="disp_pin">734134</span>)</div>
+            <div class="amt" id="total_val">₹49,58,678</div>
+            <div style="font-size: 12px; color: #166534; margin-top: 4px;" id="rate_summary">Rate: ₹1,50,000 / Satak</div>
+          </div>
+
+          <table class="conv-table">
+            <thead>
+              <tr>
+                <th>Land Unit (একক)</th>
+                <th style="text-align: right;">Total Equivalent Area</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Square Feet (বর্গফুট)</td><td class="val" id="res_sqft">14,400.00</td></tr>
+              <tr><td>Satak / Decimal (শতক)</td><td class="val" id="res_satak">33.058</td></tr>
+              <tr><td>Katha (কাঠা)</td><td class="val" id="res_katha">20.000</td></tr>
+              <tr><td>Bigha (বিঘা)</td><td class="val" id="res_bigha">1.000</td></tr>
+              <tr><td>Acre (একর)</td><td class="val" id="res_acre">0.3306</td></tr>
+              <tr><td>Chatak (ছটাক)</td><td class="val" id="res_chatak">320.00</td></tr>
+              <tr><td>Square Meter (বর্গমিটার)</td><td class="val" id="res_sqm">1,337.80</td></tr>
+              <tr><td>Hectare (হেক্টর)</td><td class="val" id="res_hectare">0.1338</td></tr>
+            </tbody>
+          </table>
+
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="window.print()">Print / Save Land Sheet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="dev-card">
+      <strong>M/s Tasnim Telecom Center</strong>
+      Developer: TAIFUR ALI (BCA) · Barai, Madhupur, Raiganj
+    </div>
+    <div style="text-align: right;">
+      <div>Independent calculation utility · Verify bank-specific rates &amp; charges before transactions.</div>
+      <div>© Master Calculator Suite</div>
+    </div>
+  </footer>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').innerHTML =
+        `<strong>${now.toLocaleTimeString('en-IN')}</strong><br>${now.toDateString()}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function calcLand() {
+      const acre = parseFloat(document.getElementById('in_acre').value) || 0;
+      const bigha = parseFloat(document.getElementById('in_bigha').value) || 0;
+      const katha = parseFloat(document.getElementById('in_katha').value) || 0;
+      const satak = parseFloat(document.getElementById('in_satak').value) || 0;
+      const chatak = parseFloat(document.getElementById('in_chatak').value) || 0;
+      const sqftInput = parseFloat(document.getElementById('in_sqft').value) || 0;
+
+      // Exact West Bengal Revenue Conversion to Square Feet
+      const totalSqFt =
+        (acre * 43560) +
+        (bigha * 14400) +
+        (katha * 720) +
+        (satak * 435.6) +
+        (chatak * 45) +
+        sqftInput;
+
+      const totSatak = totalSqFt / 435.6;
+      const totKatha = totalSqFt / 720;
+      const totBigha = totalSqFt / 14400;
+      const totAcre = totalSqFt / 43560;
+      const totChatak = totalSqFt / 45;
+      const totSqm = totalSqFt / 10.7639104;
+      const totHectare = totalSqFt / 107639.104;
+
+      document.getElementById('res_sqft').textContent = totalSqFt.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      document.getElementById('res_satak').textContent = totSatak.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      document.getElementById('res_katha').textContent = totKatha.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      document.getElementById('res_bigha').textContent = totBigha.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      document.getElementById('res_acre').textContent = totAcre.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      document.getElementById('res_chatak').textContent = totChatak.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      document.getElementById('res_sqm').textContent = totSqm.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      document.getElementById('res_hectare').textContent = totHectare.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+
+      // Valuation Calculation
+      const pin = document.getElementById('in_pin').value.trim() || 'WB';
+      const unit = document.getElementById('rate_unit').value;
+      const rate = parseFloat(document.getElementById('in_rate').value) || 0;
+
+      let totalPrice = 0;
+      let unitLabel = '';
+      if (unit === 'satak') { totalPrice = totSatak * rate; unitLabel = 'Satak'; }
+      else if (unit === 'katha') { totalPrice = totKatha * rate; unitLabel = 'Katha'; }
+      else if (unit === 'bigha') { totalPrice = totBigha * rate; unitLabel = 'Bigha'; }
+      else if (unit === 'acre') { totalPrice = totAcre * rate; unitLabel = 'Acre'; }
+      else if (unit === 'sqft') { totalPrice = totalSqFt * rate; unitLabel = 'Sq. Ft.'; }
+
+      document.getElementById('disp_pin').textContent = pin;
+      document.getElementById('total_val').textContent = '₹' + Math.round(totalPrice).toLocaleString('en-IN');
+      document.getElementById('rate_summary').textContent = `Rate: ₹${rate.toLocaleString('en-IN')} / ${unitLabel}`;
+    }
+
+    function resetLand() {
+      document.getElementById('in_acre').value = 0;
+      document.getElementById('in_bigha').value = 0;
+      document.getElementById('in_katha').value = 0;
+      document.getElementById('in_satak').value = 0;
+      document.getElementById('in_chatak').value = 0;
+      document.getElementById('in_sqft').value = 0;
+      calcLand();
+    }
+
+    document.getElementById('in_pin').addEventListener('input', calcLand);
+    calcLand();
+  </script>
+</body>
+</html>
